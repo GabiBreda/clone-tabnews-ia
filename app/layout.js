@@ -1,7 +1,8 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Gabriel Breda",
+  title: "Em Construção | TabNews",
+  description: "Estamos reconstruindo o TabNews, um lugar para conteúdos de tecnologia com valor concreto.",
 };
 
 export default function RootLayout({ children }) {
