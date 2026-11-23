@@ -1,0 +1,7 @@
+.agents/
+.aws/
+.claude/
+.codex/
+build/
+dist/
+next-env.d.ts
