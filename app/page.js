@@ -38,7 +38,7 @@ export default function Home() {
       <ConfettiOnLoad />
       <section className="construction" aria-labelledby="page-title">
         <span className="eyebrow">TabNews · Uma nova construção</span>
-        <h1 id="page-title">Em Construção</h1>
+        <h1 id="page-title">Página indisponível</h1>
         <p className="description">
           Estamos neste exato momento reconstruindo o TabNews, um lugar na
           internet para quem trabalha com tecnologia e precisa consumir
