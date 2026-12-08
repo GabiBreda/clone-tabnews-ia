@@ -18,3 +18,6 @@ Para executar em produção:
 npm run build
 npm start
 ```
+
+Execute `npm test` para gerar o build e testar as respostas HTTP de produção
+com o Vitest. O servidor local é encerrado ao final dos testes.
