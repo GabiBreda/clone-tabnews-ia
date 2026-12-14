@@ -1,7 +1,10 @@
+import { Client } from "pg";
+import { loadEnv } from "vite";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
+const databaseEnv = loadEnv("development", process.cwd(), "POSTGRES_");
 const require = createRequire(import.meta.url);
 let server;
 let serverClosed;
@@ -19,7 +22,7 @@ beforeAll(async () => {
       "0",
     ],
     {
-      env: { ...process.env, NODE_ENV: "production" },
+      env: { ...process.env, ...databaseEnv, NODE_ENV: "production" },
       stdio: ["ignore", "pipe", "pipe"],
     },
   );
@@ -79,3 +82,38 @@ test("uma rota inexistente retorna 404", async () => {
   expect(response.status).toBe(404);
   await response.body?.cancel();
 });
+
+test("GET /api/v1/status retorna a hora atual e as métricas do PostgreSQL", async () => {
+  const client = new Client({
+    host: databaseEnv.POSTGRES_HOST,
+    port: Number(databaseEnv.POSTGRES_PORT),
+    user: databaseEnv.POSTGRES_USER,
+    password: databaseEnv.POSTGRES_PASSWORD,
+    database: databaseEnv.POSTGRES_DB,
+  });
+  await client.connect();
+  try {
+    const start = Date.now();
+    const response = await fetch(`${baseUrl}/api/v1/status`, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(5000),
+    });
+    expect(response.status).toBe(200);
+    const status = await response.json();
+    const updatedAt = Date.parse(status.updated_at);
+    expect(updatedAt).toBeGreaterThanOrEqual(start);
+    expect(updatedAt).toBeLessThanOrEqual(Date.now());
+
+    const { rows } = await client.query(`
+      SELECT current_setting('server_version') AS version,
+             current_setting('max_connections')::int AS max_connections,
+             numbackends AS opened_connections
+        FROM pg_stat_database
+       WHERE datname = current_database()
+    `);
+    expect(status.dependencies.database).toEqual(rows[0]);
+    expect(rows[0].opened_connections).toBeGreaterThanOrEqual(2);
+  } finally {
+    await client.end();
+  }
+}, 10000);
