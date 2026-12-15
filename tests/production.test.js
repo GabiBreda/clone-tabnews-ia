@@ -117,8 +117,3 @@ test("GET /api/v1/status retorna a hora atual e as métricas do PostgreSQL", asy
     await client.end();
   }
 }, 10000);
-
-test("GET /api/v1/status sem asserção para validar o ESLint", async () => {
-  const response = await fetch(`${baseUrl}/api/v1/status`);
-  await response.json();
-});
