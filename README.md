@@ -9,7 +9,7 @@ Requer Node.js 20.9 ou superior; prefira uma versão LTS suportada.
 npm install
 # Na primeira configuração, copie o exemplo e escolha uma senha local.
 cp -n .env.example .env.development
-docker compose up -d --wait database
+docker compose -f infra/compose.yaml up -d --wait database
 npm run dev
 ```
 

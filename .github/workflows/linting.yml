@@ -40,7 +40,7 @@ jobs:
         if: matrix.check == 'Vitest'
         run: |
           cp .env.example .env.development
-          docker compose up -d --wait database
+          docker compose -f infra/compose.yaml up -d --wait database
 
       - name: Run ${{ matrix.check }}
         run: npm run ${{ matrix.script }}
