@@ -1,10 +1,14 @@
 import { Client } from "pg";
+import { databaseConfig } from "../infra/database.js";
 import { loadEnv } from "vite";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
-const databaseEnv = loadEnv("development", process.cwd(), "POSTGRES_");
+const databaseEnv = loadEnv("development", process.cwd(), [
+  "POSTGRES_",
+  "DATABASE_URL",
+]);
 const require = createRequire(import.meta.url);
 let server;
 let serverClosed;
@@ -84,13 +88,7 @@ test("uma rota inexistente retorna 404", async () => {
 });
 
 test("GET /api/v1/status retorna a hora atual e as métricas do PostgreSQL", async () => {
-  const client = new Client({
-    host: databaseEnv.POSTGRES_HOST,
-    port: Number(databaseEnv.POSTGRES_PORT),
-    user: databaseEnv.POSTGRES_USER,
-    password: databaseEnv.POSTGRES_PASSWORD,
-    database: databaseEnv.POSTGRES_DB,
-  });
+  const client = new Client(databaseConfig(databaseEnv));
   await client.connect();
   try {
     const start = Date.now();
